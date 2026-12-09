@@ -26,4 +26,5 @@ stages:
       sonarAnalysis: true
       sonarReferenceBranch: master
       mavenRegistry: feed
+      jdkVersion: '1.25'
 
