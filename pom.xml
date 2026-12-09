@@ -18,6 +18,10 @@
     <java.version>21</java.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
+    <!-- Built on JDK 25 but still Java 21 bytecode, so consumers on Java 21 keep working -->
+    <maven.compiler.release>${java.version}</maven.compiler.release>
+    <!-- JDK 23 and later no longer run classpath annotation processors such as Lombok by default -->
+    <maven.compiler.proc>full</maven.compiler.proc>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <checkstyle.version>10.8.1</checkstyle.version>
