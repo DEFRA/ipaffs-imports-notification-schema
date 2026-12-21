@@ -40,6 +40,7 @@ import uk.gov.defra.tracesx.notificationschema.representation.serialisation.IsoT
 import uk.gov.defra.tracesx.notificationschema.representation.serialisation.IsoTimeValueDeserializer;
 import uk.gov.defra.tracesx.notificationschema.representation.serialisation.IsoTimeValueSerializer;
 import uk.gov.defra.tracesx.notificationschema.validation.ValidationMessageCode;
+import uk.gov.defra.tracesx.notificationschema.validation.annotations.CatchCertificateDetailsComplete;
 import uk.gov.defra.tracesx.notificationschema.validation.annotations.ChedaPartOneDestinationCountryProvided;
 import uk.gov.defra.tracesx.notificationschema.validation.annotations.ChedaPurposeExitDateNotNull;
 import uk.gov.defra.tracesx.notificationschema.validation.annotations.ChedppInvalidPodCheck;
@@ -126,6 +127,11 @@ import uk.gov.defra.tracesx.notificationschema.validation.groups.TransporterDeta
     message = "{uk.gov.defra.tracesx.notificationschema.representation.partone"
         + ".veterinaryInformation.catchCertificateAttachments.numberOfCatchCertificates"
         + ".must.not.be.zero}")
+@CatchCertificateDetailsComplete(
+    groups = NotificationCvedpEuFieldValidation.class,
+    message = "{uk.gov.defra.tracesx.notificationschema.representation.partone"
+        + ".veterinaryInformation.catchCertificateAttachments.catchCertificateDetails"
+        + ".must.be.complete}")
 @PhytosanitaryCertificateRequired(groups = PhytosanitaryCertificateRequiredValidation.class)
 @ChedppInvalidPodCheck(
     groups = NotificationChedppFieldValidation.class,
