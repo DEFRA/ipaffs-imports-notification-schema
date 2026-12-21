@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uk.gov.defra.tracesx.notificationschema.representation.CatchCertificateAttachment;
 import uk.gov.defra.tracesx.notificationschema.representation.CatchCertificateDetails;
+import uk.gov.defra.tracesx.notificationschema.representation.Commodities;
+import uk.gov.defra.tracesx.notificationschema.representation.CommodityComplement;
 import uk.gov.defra.tracesx.notificationschema.representation.PartOne;
 import uk.gov.defra.tracesx.notificationschema.representation.VeterinaryInformation;
 
@@ -22,6 +24,7 @@ class CatchCertificateDetailsCompleteValidatorTest {
   void setUp() {
     validator = new CatchCertificateDetailsCompleteValidator();
     partOne = new PartOne();
+    withCommodities("03019230");
   }
 
   @Test
@@ -101,6 +104,38 @@ class CatchCertificateDetailsCompleteValidatorTest {
         VeterinaryInformation.builder().catchCertificateAttachments(attachments).build());
 
     assertThat(validator.isValid(partOne, null)).isTrue();
+  }
+
+  @Test
+  void shouldReturnTrueIfNoCommodityNeedsACatchCertificate() {
+    withCommodities("020130");
+    withAttachments(attachment(1, 0));
+
+    assertThat(validator.isValid(partOne, null)).isTrue();
+  }
+
+  @Test
+  void shouldReturnTrueIfThereAreNoCommodities() {
+    partOne.setCommodities(null);
+    withAttachments(attachment(1, 0));
+
+    assertThat(validator.isValid(partOne, null)).isTrue();
+  }
+
+  @Test
+  void shouldReturnFalseIfAnyCommodityNeedsACatchCertificateAndDetailsAreMissing() {
+    withCommodities("020130", "16041100");
+    withAttachments(attachment(1, 0));
+
+    assertThat(validator.isValid(partOne, null)).isFalse();
+  }
+
+  private void withCommodities(String... commodityCodes) {
+    partOne.setCommodities(Commodities.builder()
+        .commodityComplement(List.of(commodityCodes).stream()
+            .map(code -> CommodityComplement.builder().commodityID(code).build())
+            .toList())
+        .build());
   }
 
   private void withAttachments(CatchCertificateAttachment... attachments) {

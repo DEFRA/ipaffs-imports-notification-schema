@@ -6,19 +6,23 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import uk.gov.defra.tracesx.notificationschema.representation.CatchCertificateAttachment;
+import uk.gov.defra.tracesx.notificationschema.representation.Commodities;
 import uk.gov.defra.tracesx.notificationschema.representation.PartOne;
 import uk.gov.defra.tracesx.notificationschema.representation.VeterinaryInformation;
 
 /**
  * Every uploaded catch certificate attachment needs details for each of the catch certificates it
- * holds: without them the CHED-P can't show the catch certificate reference or issue date.
+ * holds: without them the CHED-P can't show the catch certificate reference or issue date. Only
+ * applies while the consignment has a commodity that needs a catch certificate: attachments left
+ * over after removing the fishery products don't block submission.
  */
 public class CatchCertificateDetailsCompleteValidator
     implements ConstraintValidator<CatchCertificateDetailsComplete, PartOne> {
 
   @Override
   public boolean isValid(PartOne partOne, ConstraintValidatorContext constraintValidatorContext) {
-    if (partOne == null || Boolean.FALSE.equals(partOne.getIsCatchCertificateRequired())) {
+    if (partOne == null || Boolean.FALSE.equals(partOne.getIsCatchCertificateRequired())
+        || !hasCommodityNeedingCatchCertificate(partOne)) {
       return true;
     }
     return Optional.ofNullable(partOne.getVeterinaryInformation())
@@ -27,6 +31,14 @@ public class CatchCertificateDetailsCompleteValidator
         .stream()
         .filter(Objects::nonNull)
         .allMatch(CatchCertificateDetailsCompleteValidator::hasDetailsForEachCertificate);
+  }
+
+  private static boolean hasCommodityNeedingCatchCertificate(PartOne partOne) {
+    return Optional.ofNullable(partOne.getCommodities())
+        .map(Commodities::getCommodityComplement)
+        .orElse(List.of())
+        .stream()
+        .anyMatch(IsCatchCertificateRequiredValidator::isNonSpsIuuCommodity);
   }
 
   private static boolean hasDetailsForEachCertificate(CatchCertificateAttachment attachment) {
