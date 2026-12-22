@@ -25,7 +25,7 @@ public class IsCatchCertificateRequiredValidator
         .map(Commodities::getCommodityComplement)
         .orElse(List.of())
         .stream()
-        .anyMatch(this::isNonSpsIuuCommodity);
+        .anyMatch(IsCatchCertificateRequiredValidator::isNonSpsIuuCommodity);
 
     int totalCertificates =
         Optional.ofNullable(partOne)
@@ -41,7 +41,10 @@ public class IsCatchCertificateRequiredValidator
     return !isNonSpsIuuCommodity || totalCertificates > 0;
   }
 
-  private boolean isNonSpsIuuCommodity(CommodityComplement commodityComplement) {
+  /**
+   * Whether the commodity is a fishery product that needs a catch certificate (IUU regulation).
+   */
+  static boolean isNonSpsIuuCommodity(CommodityComplement commodityComplement) {
     return Optional.ofNullable(commodityComplement)
         .map(CommodityComplement::getCommodityID)
         .map(id -> NON_SPS_IUU_COMMODITY_CODE_PREFIXES.stream()
